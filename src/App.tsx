@@ -40,7 +40,7 @@ function App() {
           <Route path="new" element={<New />} />
           <Route path="list" element={<List />} />
           <Route path="edit/:id" element={<Edit />} />
-          <Route path="stats" element={<Stats />} />
+          <Route path="stats/:year" element={<Stats />} />
         </Routes>
       </Router>
     </div>

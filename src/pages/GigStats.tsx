@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import ServiceContainer from '../services/ServiceContainer';
 import { Stats } from '../models/Stats';
 import Loading from '../components/Loading';
@@ -8,15 +9,30 @@ import TopPayerStats from '../components/stats/TopPayerStats';
 
 function GigStats() {
     const [stats, setStats] = useState<Stats | null>(null);
+    const { year } = useParams();
     const statsService = ServiceContainer.getStatsService();
 
     useEffect(() => {
+        if (!year) return;
+        const controller = new AbortController();
         const fetchStats = async () => {
-            const data = await statsService.getStats();
+            try {
+            const statsService = ServiceContainer.getStatsService();
+            const data = await statsService.getStats(Number(year), controller.signal);
             setStats(data);
+        } catch (err: any) {
+            if (err.name !== 'AbortError') {
+                console.error(err);
+            }
+        }
         };
         fetchStats();
-    }, []);
+
+        return () => {
+        controller.abort();
+    };
+    
+    }, [year]);
 
     if (!stats) {
         return <Loading />;
